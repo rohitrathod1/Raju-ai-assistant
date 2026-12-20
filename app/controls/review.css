@@ -95,9 +95,6 @@ section {
 .island main {
   border-radius: 20px;
 }
-.island header img {
-  filter: grayscale(1) brightness(1.6);
-}
 .island .btn.pri {
   background: #fff;
   color: #000;

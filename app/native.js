@@ -74,7 +74,7 @@ function quartz() {
   const idle = lib.func(
     "double CGEventSourceSecondsSinceLastEventType(int, uint32_t)",
   );
-  // State 1 is the keyboard itself, so keys Jiwa sends never count here.
+  // State 1 is the keyboard itself, so keys Raju sends never count here.
   const keyState = lib.func("bool CGEventSourceKeyState(int, uint16_t)");
   const buttonState = lib.func("bool CGEventSourceButtonState(int, uint32_t)");
   const pressCount = lib.func(
@@ -187,10 +187,11 @@ function windows() {
   const tick = ffi.load("kernel32.dll").func("uint32_t GetTickCount()");
   const info = Buffer.alloc(8);
   info.writeUInt32LE(info.length);
+  const lastInputTime = () => (lastInput(info) ? info.readUInt32LE(4) : null);
   const held = filterIdleKeyState(
     lib.func("int16_t GetAsyncKeyState(int)"),
     () => (lastInput(info) ? (tick() - info.readUInt32LE(4)) >>> 0 : 0),
-    () => (lastInput(info) ? info.readUInt32LE(4) : null),
+    lastInputTime,
   );
   // Page Up through the arrows and Delete share scan codes with the keypad.
   // Without the extended flag, Num Lock makes Windows release Shift around them.
@@ -207,6 +208,7 @@ function windows() {
   }
   return {
     active,
+    lastInputTime,
     pointerWindow,
     pointerPosition,
     scrollPoint,

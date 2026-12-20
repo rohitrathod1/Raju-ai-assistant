@@ -4,7 +4,7 @@ const fs = require("node:fs"),
   assert = require("node:assert/strict");
 const delay = require("node:timers/promises").setTimeout;
 const dir = fs.mkdtempSync(
-  path.join(require("node:os").tmpdir(), "jiwa-check-"),
+  path.join(require("node:os").tmpdir(), "raju-check-"),
 );
 app.setPath("userData", dir);
 for (const k of Object.keys(process.env))
@@ -34,9 +34,9 @@ cp.spawn = (file, args, ...rest) => {
   }
   return spawn(file, args, ...rest);
 };
-const jiwa = require("../app/jiwa"),
-  start = jiwa.start;
-jiwa.start = (adapter) =>
+const raju = require("../app/raju"),
+  start = raju.start;
+raju.start = (adapter) =>
   start({
     ...adapter,
     dispatch: (op, text) => {
@@ -61,7 +61,7 @@ async function until(fn) {
   throw Error("Timed out " + fn);
 }
 (async () => {
-  const hub = await until(() => find("jiwa.html"));
+  const hub = await until(() => find("raju.html"));
   const js = (s) => hub.webContents.executeJavaScript(s);
   await until(() => js("document.getElementById('feed')?.children.length"));
   await js("document.querySelector('[data-start]').click()");
@@ -75,12 +75,12 @@ async function until(fn) {
       theme === "dark",
     );
     fs.writeFileSync(
-      "Jiwa-" + theme + ".png",
+      path.join(dir, "Raju-" + theme + ".png"),
       (await hub.webContents.capturePage()).toPNG(),
     );
   }
   await js("pilot.send('wake','local')");
-  mock.stdout.write("READY\nHEARD hey ah roo\nHEARD open notepad\n");
+  mock.stdout.write("READY\nHEARD hey raju\nHEARD open notepad\n");
   await until(() => routed.length === 1);
   mock.stdout.write("HEARD open calculator\n");
   await until(() => routed.length === 2);
@@ -91,26 +91,32 @@ async function until(fn) {
   console.log("Wake, follow-up and pending cancellation passed");
   hub.restore();
   hub.focus();
-  await js(
-    "document.querySelector('[data-tab=history]').click(); document.querySelector('[data-op=demo]').click()",
+  assert.equal(await js("document.title"), "Raju");
+  assert(
+    await js("document.querySelector('aside strong img').naturalWidth > 0"),
   );
-  await until(() =>
-    js("document.body.textContent.includes('Offline test completed')"),
-  );
+  await js("document.querySelector('[data-tab=history]').click()");
+  if (await js("!document.getElementById('demo').hidden")) {
+    await js("document.querySelector('[data-op=demo]').click()");
+    await until(() =>
+      js("document.body.textContent.includes('Offline test completed')"),
+    );
+  } else
+    console.log("Optional Freefall environment unavailable, skipping demo");
   await delay(350);
   console.log(await js("document.body.innerText.slice(-510)"));
   fs.writeFileSync(
-    "Jiwa.png",
+    path.join(dir, "Raju.png"),
     (await hub.webContents.capturePage()).toPNG(),
   );
   const bar = find("bar.html");
   const native = require("../app/native");
   assert.equal(typeof native.active, "function");
-  await js("pilot.send('send','label Jiwa test')");
-  await delay(550);
-  assert(
-    await js(
-      "document.getElementById('feed').innerText.includes('Action requested · label')",
+  await js("pilot.send('send','label Raju test')");
+  const overlay = await until(() => find("overlay.html"));
+  await until(() =>
+    overlay.webContents.executeJavaScript(
+      "document.body.textContent.includes('Raju test')",
     ),
   );
   await js("pilot.send('stop')");
@@ -159,7 +165,7 @@ async function until(fn) {
       calls.push(req.url);
       res.setHeader("Content-Type", "application/json");
       if (req.url === "/v1/models")
-        return res.end(JSON.stringify({ data: [{ id: "jiwa-vision-test" }] }));
+        return res.end(JSON.stringify({ data: [{ id: "raju-vision-test" }] }));
       assert.equal(req.url, "/v1/chat/completions");
       const data = JSON.parse(Buffer.concat(chunks).toString());
       assert.equal(
@@ -180,7 +186,7 @@ async function until(fn) {
  [...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Connect').click();
  })()`);
   await until(() =>
-    view("document.body.innerText.includes('jiwa-vision-test')"),
+    view("document.body.innerText.includes('raju-vision-test')"),
   );
   assert.deepEqual(calls, ["/v1/models", "/v1/chat/completions"]);
   await view(
@@ -193,6 +199,6 @@ async function until(fn) {
   console.log(
     "Local endpoint discovery, synthetic image probe and selection passed",
   );
-  console.log("Jiwa DESKTOP PASS");
+  console.log("Raju DESKTOP PASS");
   app.exit(0);
 })().catch(fail);

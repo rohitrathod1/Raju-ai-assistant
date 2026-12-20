@@ -1,10 +1,11 @@
 {
-  "name": "jiwa",
-  "productName": "Jiwa",
+  "name": "raju",
+  "productName": "Raju",
   "version": "0.9.0",
   "private": true,
   "description": "Voice assistant for Windows and macOS in Hindi, English and Hinglish",
-  "author": "Aryabandhu and Yashu Developer",
+  "author": "Rohit Rathod",
+  "contributors": ["Aryabandhu", "Yashu Developer"],
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",
@@ -12,7 +13,7 @@
     "pretest": "node scripts/reference-data.js",
     "precheck": "node scripts/reference-data.js",
     "test": "node --test",
-    "pack": "electron-builder --dir --config.appId=app.jiwa.desktop.dev --publish never",
+    "pack": "electron-builder --dir --config.appId=app.raju.desktop.dev --publish never",
     "dist": "electron-builder --publish never",
     "servers": "node scripts/whisper.js && node scripts/llama.js",
     "whisper": "node scripts/whisper.js",
@@ -38,7 +39,7 @@
     "costs": "node scripts/costs.js"
   },
   "build": {
-    "appId": "app.jiwa.desktop",
+    "appId": "app.raju.desktop",
     "files": [
       "app/**",
       "assets/**",
@@ -47,8 +48,8 @@
     "npmRebuild": false,
     "publish": {
       "provider": "github",
-      "owner": "AryaBandhu",
-      "repo": "jiwa",
+      "owner": "rohitrathod1",
+      "repo": "Raju-ai-assistant",
       "releaseType": "release"
     },
     "mac": {
@@ -63,7 +64,7 @@
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Jiwa listens while voice control is active."
+        "NSMicrophoneUsageDescription": "Raju listens while voice control is active."
       },
       "files": [
         "app/**",
@@ -114,7 +115,7 @@
         "assets/icon.png"
       ]
     },
-    "artifactName": "Jiwa-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Raju-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
@@ -126,11 +127,11 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Jiwa-${version}-win-${arch}-Setup.exe",
-      "shortcutName": "Jiwa",
-      "uninstallDisplayName": "Jiwa"
+      "artifactName": "Raju-${version}-win-${arch}-Setup.exe",
+      "shortcutName": "Raju",
+      "uninstallDisplayName": "Raju"
     },
-    "productName": "Jiwa"
+    "productName": "Raju"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
@@ -151,11 +152,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AryaBandhu/jiwa.git"
+    "url": "git+https://github.com/rohitrathod1/Raju-ai-assistant.git"
   },
-  "homepage": "https://github.com/AryaBandhu/jiwa",
+  "homepage": "https://github.com/rohitrathod1/Raju-ai-assistant",
   "bugs": {
-    "url": "https://github.com/AryaBandhu/jiwa/issues"
+    "url": "https://github.com/rohitrathod1/Raju-ai-assistant/issues"
   },
   "engines": {
     "node": ">=22.13.0"

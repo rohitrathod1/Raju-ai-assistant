@@ -1,6 +1,8 @@
-// "Hey Jiwa, …" typed or heard: drop the wake words before matching.
+// "Hey Raju, …" typed or heard: drop the wake words before matching.
 const { wake } = require("./wake.json");
-const names = [...new Set(wake.map((w) => w.split(" ").slice(1).join(" ")))];
+const names = [
+  ...new Set(wake.map((w) => w.replace(/^(?:hey|hi|hello|okay|ok) /, ""))),
+];
 const prefix = new RegExp(
   "^(?:(?:hey|hi|hello|okay|ok) )?(?:" + names.join("|") + ")[ ,]+",
   "i",

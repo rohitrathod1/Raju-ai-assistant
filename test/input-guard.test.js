@@ -373,7 +373,9 @@ test("a work-area-only display change does not stop a request", () => {
 });
 
 test("hands-free waits allow pointer travel but guard clicks, keys and focus", () => {
-  let active = 1, pressed = false, typing = false;
+  let active = 1,
+    pressed = false,
+    typing = false;
   const driver = {
     active: () => active,
     pressing: () => pressed,
@@ -383,17 +385,44 @@ test("hands-free waits allow pointer travel but guard clicks, keys and focus", (
   assert.equal(check(point(0)), false);
   assert.equal(check(point(500)), false);
   pressed = true;
-  assert.equal(check(point(500)), true);
+  assert.equal(check(point(500)), "Mouse button pressed");
   pressed = false;
   typing = true;
-  assert.equal(check(point(500)), true);
+  assert.equal(check(point(500)), "Keyboard input");
   typing = false;
   active = 2;
-  assert.equal(check(point(500)), true);
+  assert.equal(check(point(500)), "Window switched during input");
   assert.equal(movedDuringAction("standard", point(0), point(11)), true);
-  for (const [mode, free] of [["standard", true], [undefined, false]]) {
+  for (const [mode, free] of [
+    ["standard", true],
+    [undefined, false],
+  ]) {
     const guarded = watchModelInput(driver, mode, 0, free);
     assert.equal(guarded(point(0)), false);
-    assert.equal(guarded(point(30)), true);
+    assert.equal(guarded(point(30)), "Mouse moved");
   }
+});
+
+test("a launch and a transient Windows focus gap are not user input", () => {
+  let window = 1,
+    event = 100;
+  const check = watchModelInput(
+    {
+      typing: () => false,
+      active: () => window,
+      lastInputTime: () => event,
+    },
+    undefined,
+    0,
+    true,
+  );
+  window = null;
+  assert.equal(check(point(0)), false);
+  window = 2;
+  assert.equal(check(point(0)), false);
+  event++;
+  assert.equal(check(point(100)), false);
+  window = 3;
+  event++;
+  assert.equal(check(point(100)), "Window switched during input");
 });

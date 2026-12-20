@@ -62,11 +62,23 @@ function watchSettling(mode, settleUntil, now = () => performance.now()) {
 function watchModelInput(driver, mode, settleUntil, handsFreeWindows) {
   const free = handsFreeWindows && mode == null;
   const moved = watchSettling(mode, settleUntil);
-  const target = free && driver.active?.();
-  return (point) =>
-    driver.typing() ||
-    !!driver.pressing?.() ||
-    (free && target ? driver.active() !== target : moved(point));
+  let target = free && driver.active?.();
+  let previous = free && driver.lastInputTime?.();
+  return (point) => {
+    if (driver.typing()) return "Keyboard input";
+    if (driver.pressing?.()) return "Mouse button pressed";
+    if (!free) return moved(point) && "Mouse moved";
+    // Launching an app or hiding the bar can change the foreground HWND
+    // without a user event. Windows may also report no HWND in between.
+    // Never send input here. Execution separately verifies its target.
+    const current = driver.active?.();
+    const event = driver.lastInputTime?.();
+    if (target && current !== target && (event == null || event !== previous))
+      return "Window switched during input";
+    if (current) target = current;
+    previous = event;
+    return false;
+  };
 }
 
 // Windows sends a click wherever the cursor is. Use the user's tolerance to

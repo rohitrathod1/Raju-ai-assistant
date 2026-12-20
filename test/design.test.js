@@ -157,14 +157,14 @@ test("published prototype styles match the original color, size and corner budge
       );
 });
 
-// Jiwa has its own dashboard, floating bar and review styles. Track the
+// Raju has its own dashboard, floating bar and review styles. Track the
 // existing counts separately from the archived prototype. New files get zero.
-test("Jiwa styles gain no raw colors, text sizes or corners", () => {
+test("Raju styles gain no raw colors, text sizes or corners", () => {
   const allowed = {
     "bar.css": 3,
     "brand.css": 29,
     "island.css": 19,
-    "jiwa.css": 63,
+    "raju.css": 63,
     "overlay.html": 3,
     "pulse.css": 22,
     "controls/review.css": 25,
@@ -184,21 +184,21 @@ test("Jiwa styles gain no raw colors, text sizes or corners", () => {
     );
   }
 });
-test("Jiwa README uses the local animated demo and Jiwa release downloads", () => {
+test("Raju README uses the local animated demo and Raju release downloads", () => {
   const page = fs.readFileSync(path.join(current.root, "README.md"), "utf8");
-  const gif = "media/jiwa-demo.gif";
+  const gif = "media/raju-demo.gif";
   assert.ok(page.includes('src="' + gif + '"'));
   const bytes = fs.readFileSync(path.join(current.root, gif));
   assert.equal(bytes.subarray(0, 6).toString(), "GIF89a");
   assert.ok(bytes.includes("NETSCAPE2.0"));
   for (const download of [
-    "Jiwa-Windows-Setup.exe",
-    "Jiwa-Windows-Portable.zip",
-    "Jiwa-Mac-AppleSilicon.dmg",
+    "Raju-Windows-Setup.exe",
+    "Raju-Windows-Portable.zip",
+    "Raju-Mac-AppleSilicon.dmg",
   ])
     assert.ok(
       page.includes(
-        "https://github.com/AryaBandhu/jiwa/releases/latest/download/" +
+        "https://github.com/rohitrathod1/Raju-ai-assistant/releases/latest/download/" +
           download,
       ),
     );
