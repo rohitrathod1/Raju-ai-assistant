@@ -196,7 +196,7 @@ const { Login, LOGIN_FLAG } = require("./login");
 const {
   pointerMode,
   movedDuringAction,
-  watchSettling,
+  watchModelInput,
   alignWindowsPointer,
   waitForWindow,
   typeWindowsText,
@@ -1219,8 +1219,35 @@ async function release() {
     if (driver.gnome) await driver.release();
     return;
   }
+  const requested = epoch;
+  const target = previous;
   bar.blur();
-  if (previous) driver.focus?.(previous);
+  if (target) driver.focus?.(target);
+  // Windows can leave the bar focused after blur and SetForegroundWindow.
+  // Yield once after submission; a later refocus must still interrupt the turn.
+  if (
+    process.platform === "win32" &&
+    !bar.isDestroyed() &&
+    bar.isVisible?.() &&
+    bar.isFocused()
+  ) {
+    bar.hide();
+    if (requested !== epoch || bar.isDestroyed()) return;
+    bar.showInactive();
+    const current = await waitForWindow(
+      driver.active,
+      target,
+      () => {
+        if (requested !== epoch || bar.isDestroyed()) throw Error("Cancelled");
+      },
+      delay,
+    );
+    if (requested !== epoch || bar.isDestroyed()) return;
+    if (!target || bar.isFocused() || current !== target) {
+      stop("Paused · Click the window you want to use, then try again.");
+      return;
+    }
+  }
 }
 function watchEscape() {
   if (!globalShortcut.isRegistered("Escape"))
@@ -1359,7 +1386,12 @@ function disarm() {
 }
 function arm() {
   disarm();
-  const moved = watchSettling(config.pointerMode, settleUntil);
+  const takeover = watchModelInput(
+    driver,
+    config.pointerMode,
+    settleUntil,
+    process.platform === "win32" && reviewMode() === "never",
+  );
   let reading = false;
   const id = (monitor = setInterval(
     async () => {
@@ -1376,7 +1408,7 @@ function arm() {
       }
       if (id !== monitor) return;
       if (bar.isDestroyed()) return disarm();
-      if (moved(current) || driver.typing() || bar.isFocused()) {
+      if (takeover(current) || bar.isFocused()) {
         live?.interrupt();
         finish(tr("Paused. You took over."), "paused");
       }
@@ -3333,7 +3365,6 @@ async function startListening(requested, automatic) {
     busy = false;
   }
   if (requested !== epoch) return;
-  const target = previous;
   try {
     await release();
   } catch (e) {
@@ -3341,31 +3372,6 @@ async function startListening(requested, automatic) {
     if (requested === epoch) throw e;
   }
   if (requested !== epoch) return;
-  // Windows can leave the bar focused after blur and SetForegroundWindow.
-  // Yield once before listening; a later refocus must still interrupt the turn.
-  if (
-    process.platform === "win32" &&
-    !bar.isDestroyed() &&
-    bar.isVisible() &&
-    bar.isFocused()
-  ) {
-    bar.hide();
-    if (requested !== epoch || bar.isDestroyed()) return;
-    bar.showInactive();
-    const current = await waitForWindow(
-      driver.active,
-      target,
-      () => {
-        if (requested !== epoch || bar.isDestroyed()) throw Error("Cancelled");
-      },
-      delay,
-    );
-    if (requested !== epoch || bar.isDestroyed()) return;
-    if (!target || bar.isFocused() || current !== target) {
-      stop("Paused · Click the window you want to use, then try again.");
-      return;
-    }
-  }
   voice = true;
   muted = 0;
   // Started from the bar on a Mac with a notch: the island takes over now

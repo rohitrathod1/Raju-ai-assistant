@@ -6,6 +6,7 @@ const {
   movedDuringAction,
   watchMovement,
   watchSettling,
+  watchModelInput,
   alignWindowsPointer,
   windowsTyping,
   filterIdleKeyState,
@@ -369,4 +370,30 @@ test("a work-area-only display change does not stop a request", () => {
   // display-removed and display-added report no metrics.
   assert.equal(displayMoved(undefined), true);
   assert.equal(displayMoved([]), true);
+});
+
+test("hands-free waits allow pointer travel but guard clicks, keys and focus", () => {
+  let active = 1, pressed = false, typing = false;
+  const driver = {
+    active: () => active,
+    pressing: () => pressed,
+    typing: () => typing,
+  };
+  const check = watchModelInput(driver, undefined, 0, true);
+  assert.equal(check(point(0)), false);
+  assert.equal(check(point(500)), false);
+  pressed = true;
+  assert.equal(check(point(500)), true);
+  pressed = false;
+  typing = true;
+  assert.equal(check(point(500)), true);
+  typing = false;
+  active = 2;
+  assert.equal(check(point(500)), true);
+  assert.equal(movedDuringAction("standard", point(0), point(11)), true);
+  for (const [mode, free] of [["standard", true], [undefined, false]]) {
+    const guarded = watchModelInput(driver, mode, 0, free);
+    assert.equal(guarded(point(0)), false);
+    assert.equal(guarded(point(30)), true);
+  }
 });

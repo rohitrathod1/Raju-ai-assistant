@@ -57,6 +57,18 @@ function watchSettling(mode, settleUntil, now = () => performance.now()) {
   };
 }
 
+// In Windows hands-free mode the mouse can move while the model thinks.
+// Keep explicit movement preferences and all execution-time checks intact.
+function watchModelInput(driver, mode, settleUntil, handsFreeWindows) {
+  const free = handsFreeWindows && mode == null;
+  const moved = watchSettling(mode, settleUntil);
+  const target = free && driver.active?.();
+  return (point) =>
+    driver.typing() ||
+    !!driver.pressing?.() ||
+    (free && target ? driver.active() !== target : moved(point));
+}
+
 // Windows sends a click wherever the cursor is. Use the user's tolerance to
 // decide whether to retry a drifting pointer, never to accept a nearby click.
 function alignWindowsPointer(target, current, screen, move, mode) {
@@ -213,6 +225,7 @@ module.exports = {
   movedDuringAction,
   watchMovement,
   watchSettling,
+  watchModelInput,
   alignWindowsPointer,
   windowsTyping,
   waitForWindow,

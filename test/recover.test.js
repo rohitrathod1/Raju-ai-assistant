@@ -73,6 +73,11 @@ function desktop(platform, reviewMode) {
       guard.delay = async () => {};
       return {
         act,
+        releaseBar(target, handlers) {
+          previous = target;
+          Object.assign(bar, handlers);
+          return release();
+        },
         performDesktop,
         followUp: () => shortcuts.peek("thoda aur","auto"),
         smartMouse(value){config.smartMouse=value;},
@@ -100,6 +105,25 @@ function desktop(platform, reviewMode) {
   );
   return Object.assign(state, api, { driver, screen: mocks.electron.screen });
 }
+
+test("Windows releases a stuck command bar without taking focus back", async () => {
+  const desk = desktop("win32", "never");
+  const events = [];
+  desk.driver.focus = (target) => events.push(target);
+  let focused = true;
+  await desk.releaseBar("editor", {
+    isVisible: () => true,
+    isFocused: () => focused,
+    blur: () => events.push("blur"),
+    hide() {
+      focused = false;
+      events.push("hide");
+    },
+    showInactive: () => events.push("inactive"),
+  });
+  assert.deepEqual(events, ["blur", "editor", "hide", "inactive"]);
+  assert.equal(focused, false);
+});
 
 const type = { action: "type", text: "hello", effect: "none" };
 const click = { action: "click", x: 500, y: 500, effect: "none" };
